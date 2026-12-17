@@ -1,0 +1,62 @@
+{
+  "name": "mihomo-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cross-platform desktop client for Mihomo",
+  "author": "jacksonleeyutu9876-jpg",
+  "repository": "https://github.com/jacksonleeyutu9876-jpg/mihomo-desktop",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "build:renderer": "vite build",
+    "build:backend": "go build -o build/mihomo-desktop-backend ./backend",
+    "build:backend-win": "cross-env GOOS=windows GOARCH=amd64 go build -o build/mihomo-desktop-backend.exe ./backend",
+    "build": "npm run build:renderer && npm run build:backend",
+    "package": "npm run build && electron-builder --linux dir",
+    "package:win": "npm run build:renderer && npm run build:backend-win && electron-builder --win nsis",
+    "backend": "go run ./backend"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^9.2.1",
+    "cross-env": "^7.0.3",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.0.12",
+    "vite": "^8.4.4",
+    "wait-on": "^8.0.4"
+  },
+  "build": {
+    "appId": "com.mihomo.desktop",
+    "productName": "Mihomo Desktop",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/mihomo-desktop-backend.exe",
+        "to": "mihomo-desktop-backend.exe"
+      }
+    ],
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "category": "Network"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
